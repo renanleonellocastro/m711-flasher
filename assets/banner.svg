@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">m711flash</title>
+  <desc id="desc">Banner: a gaming mouse next to the title m711flash and the tagline Revive your Redragon M711 on macOS and Linux.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="0.55" stop-color="#1a0f2e"/>
+      <stop offset="1" stop-color="#3b0a14"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff3b3b"/>
+      <stop offset="0.5" stop-color="#ff7a18"/>
+      <stop offset="1" stop-color="#ffd166"/>
+    </linearGradient>
+    <linearGradient id="mouseBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2f3a"/>
+      <stop offset="1" stop-color="#11131a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff3b3b" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="24" fill="url(#grid)"/>
+
+  <!-- mouse glyph -->
+  <g transform="translate(150 160)">
+    <circle r="130" fill="url(#glow)"/>
+    <path d="M0 -105 C58 -105 78 -60 78 -5 L78 40 C78 88 44 110 0 110 C-44 110 -78 88 -78 40 L-78 -5 C-78 -60 -58 -105 0 -105 Z"
+          fill="url(#mouseBody)" stroke="url(#accent)" stroke-width="5"/>
+    <path d="M0 -105 L0 -20" stroke="url(#accent)" stroke-width="4"/>
+    <path d="M-78 -20 L78 -20" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+    <rect x="-7" y="-80" width="14" height="34" rx="7" fill="#ff3b3b"/>
+    <path d="M-50 60 Q0 82 50 60" fill="none" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+    <!-- lightning bolt -->
+    <path d="M8 -4 L-20 40 L-2 40 L-10 76 L22 26 L4 26 Z" fill="#ffd166"/>
+  </g>
+
+  <!-- title -->
+  <text x="320" y="160" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+        font-size="96" font-weight="800" fill="#ffffff" letter-spacing="-2">m711<tspan fill="url(#accent)">flash</tspan></text>
+  <rect x="324" y="186" width="220" height="6" rx="3" fill="url(#accent)"/>
+  <text x="322" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+        font-size="32" font-weight="500" fill="#c9d1d9">Revive your Redragon M711 on macOS and Linux</text>
+  <text x="322" y="276" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+        font-size="20" fill="#8b949e">$ m711flash start FlashCode.bin --confirm</text>
+</svg>

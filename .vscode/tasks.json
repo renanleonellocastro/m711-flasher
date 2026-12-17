@@ -1,0 +1,52 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build (debug)",
+      "type": "shell",
+      "command": "swift build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$swiftc"]
+    },
+    {
+      "label": "Build (release)",
+      "type": "shell",
+      "command": "swift build -c release",
+      "group": "build",
+      "problemMatcher": ["$swiftc"]
+    },
+    {
+      "label": "Run tests",
+      "type": "shell",
+      "command": "swift test",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": ["$swiftc"]
+    },
+    {
+      "label": "Dry run: flash",
+      "type": "shell",
+      "command": "swift run m711flash flash \"${input:firmwarePath}\" --dry-run",
+      "problemMatcher": ["$swiftc"]
+    },
+    {
+      "label": "Inspect firmware file (info)",
+      "type": "shell",
+      "command": "swift run m711flash info \"${input:firmwarePath}\"",
+      "problemMatcher": ["$swiftc"]
+    },
+    {
+      "label": "Probe bootloader (read only)",
+      "type": "shell",
+      "command": "swift run m711flash probe",
+      "problemMatcher": ["$swiftc"]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "firmwarePath",
+      "type": "promptString",
+      "description": "Path to the vendor FlashCode.bin firmware file",
+      "default": "${workspaceFolder}/FlashCode.bin"
+    }
+  ]
+}
