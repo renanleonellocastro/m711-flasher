@@ -1,0 +1,21 @@
+# Build output
+.build/
+.swiftpm/
+dist/
+
+# Local Python environment
+.venv/
+
+# Vendor firmware and Windows updater files (never redistributed)
+*.bin
+*.exe
+*.dll
+*.ini
+*.INI
+
+# Release artifacts
+*.zip
+*.tar.gz
+
+# macOS
+.DS_Store

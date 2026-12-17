@@ -1,0 +1,4 @@
+# Holtek ISP bootloader of the Redragon M711 (USB 04d9:8022).
+# Lets members of the "plugdev" group and the logged in user open its hidraw
+# node, so m711flash runs without root.
+KERNEL=="hidraw*", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="8022", MODE="0660", GROUP="plugdev", TAG+="uaccess"
