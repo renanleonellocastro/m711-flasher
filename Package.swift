@@ -12,7 +12,9 @@ let package = Package(
                 .linkedFramework("CoreFoundation", .when(platforms: [.macOS])),
             ]
         ),
-        .executableTarget(name: "m711flash", dependencies: ["HoltekISP"]),
+        .target(name: "AutoStart"),
+        .executableTarget(name: "m711flash", dependencies: ["HoltekISP", "AutoStart"]),
         .testTarget(name: "HoltekISPTests", dependencies: ["HoltekISP"]),
+        .testTarget(name: "AutoStartTests", dependencies: ["AutoStart"]),
     ]
 )

@@ -38,6 +38,8 @@ public struct FirmwareImage {
     /// The application part of `rom`: ISPDLL moves it to the front of its buffer
     /// after loading (0x1000a2aa) and only ever sends these bytes.
     public var applicationArea: [UInt8] { Array(rom[(codeStartWords * 2)...]) }
+    /// The page size and code start the start sequence needs.
+    public var layout: FlashLayout { FlashLayout(pageWords: pageWords, codeStartWords: codeStartWords) }
 
     public init(fileData: Data) throws {
         let file = [UInt8](fileData)

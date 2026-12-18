@@ -9,4 +9,15 @@ public enum HIDTransportFactory {
         #error("Unsupported platform: only macOS and Linux have a HID transport")
         #endif
     }
+
+    /// Whether the device is attached. Only enumerates: nothing is opened or sent.
+    public static func isPresent(_ deviceID: USBDeviceID) -> Bool {
+        #if os(macOS)
+        return IOKitHIDTransport.isPresent(deviceID)
+        #elseif os(Linux)
+        return HIDRawTransport.isPresent(deviceID)
+        #else
+        #error("Unsupported platform: only macOS and Linux have a HID transport")
+        #endif
+    }
 }

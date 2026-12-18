@@ -11,12 +11,7 @@ public final class IOKitHIDTransport: HIDTransport {
     private let device: IOHIDDevice
 
     public init(deviceID: USBDeviceID) throws {
-        manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
-        let matching: [String: Int] = [
-            kIOHIDVendorIDKey: deviceID.vendorID,
-            kIOHIDProductIDKey: deviceID.productID,
-        ]
-        IOHIDManagerSetDeviceMatching(manager, matching as CFDictionary)
+        manager = Self.makeManager(matching: deviceID)
         guard let found = Self.firstDevice(of: manager) else {
             throw TransportError.deviceNotFound(deviceID)
         }
@@ -25,6 +20,10 @@ public final class IOKitHIDTransport: HIDTransport {
             throw TransportError.openFailed(code: result)
         }
         device = found
+    }
+
+    public static func isPresent(_ deviceID: USBDeviceID) -> Bool {
+        firstDevice(of: makeManager(matching: deviceID)) != nil
     }
 
     deinit {
@@ -54,6 +53,16 @@ public final class IOKitHIDTransport: HIDTransport {
         guard result == kIOReturnSuccess else {
             throw TransportError.reportFailed(operation: operation, code: result)
         }
+    }
+
+    private static func makeManager(matching deviceID: USBDeviceID) -> IOHIDManager {
+        let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
+        let matching: [String: Int] = [
+            kIOHIDVendorIDKey: deviceID.vendorID,
+            kIOHIDProductIDKey: deviceID.productID,
+        ]
+        IOHIDManagerSetDeviceMatching(manager, matching as CFDictionary)
+        return manager
     }
 
     private static func firstDevice(of manager: IOHIDManager) -> IOHIDDevice? {

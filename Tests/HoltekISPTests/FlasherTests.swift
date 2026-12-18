@@ -37,3 +37,28 @@ struct FlasherTests {
         #expect(commands.last == "SET_FEATURE 08 00 00 00 00 00 00 00  runApplication")
     }
 }
+
+struct ApplicationStarterTests {
+    @Test func startsTheM711WithoutAFirmwareFileAndNeverTouchesProgramMemory() throws {
+        var log: [String] = []
+        let layout = FlashLayout.m711
+        let device = SimulatedBootloader(codeStartWords: layout.codeStartWords) { log.append($0) }
+        let client = ISPClient(transport: device, codeStartWords: layout.codeStartWords)
+
+        try ApplicationStarter(client: client, layout: layout) { _ in }.start()
+
+        let commands = log.filter { $0.hasPrefix("SET_FEATURE") }
+        #expect(commands == [
+            "SET_FEATURE 07 00 00 00 00 00 00 00  handshake",
+            "SET_FEATURE 05 01 00 00 00 00 00 00  pageSize",
+            "SET_FEATURE 06 66 69 61 70 2d 68 77  bootSelection",
+            "SET_FEATURE 08 00 00 00 00 00 00 00  runApplication",
+        ])
+        #expect(!log.contains { $0.hasPrefix("OUTPUT") })
+    }
+
+    @Test func aFirmwareImageExposesItsPageSizeAndCodeStartAsItsLayout() throws {
+        let image = try FirmwareImage(fileData: SyntheticFirmware().fileData())
+        #expect(image.layout == FlashLayout(pageWords: image.pageWords, codeStartWords: image.codeStartWords))
+    }
+}
