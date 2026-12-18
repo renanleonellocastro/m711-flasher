@@ -25,6 +25,10 @@ public final class HIDRawTransport: HIDTransport {
         descriptor = opened
     }
 
+    public static func isPresent(_ deviceID: USBDeviceID) -> Bool {
+        devicePath(for: deviceID) != nil
+    }
+
     deinit {
         close(descriptor)
     }

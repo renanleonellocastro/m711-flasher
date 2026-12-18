@@ -205,6 +205,12 @@ lost. The tests used, in order:
   acknowledges): erase, program, post program check, verify of all 248 pages
   and start all succeeded in about 5 seconds; the mouse came back as 04d9:fc30.
 
+The start sequence (`07`, `05 01`, `06`, `08`) reads no firmware data: it only
+needs the page size (64 words, for `05 01`) and the code start (0x200 words,
+which selects boot nibble 6). So `m711flash start --confirm` uses those M711
+values when no file is given, and `m711flash watch` sends the same sequence
+whenever 04d9:8022 appears.
+
 ## 11. Open risks
 
 * Command 0x07 meaning is unknown; it is replayed exactly.

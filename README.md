@@ -19,6 +19,7 @@
 [Is this for me?](#-is-this-for-me) •
 [Install](#-install) •
 [Usage](#%EF%B8%8F-usage) •
+[Automatic start](#-automatic-start) •
 [Troubleshooting](#-troubleshooting) •
 [Build](#%EF%B8%8F-build-from-source) •
 [How it works](#-how-it-works)
@@ -39,15 +40,15 @@ can restart the mouse firmware or write it again from scratch.
 
 ## 🚀 Quick start
 
-1. **Get the firmware.** Take `FlashCode.bin` from the official Redragon M711 firmware update download ([details](#-get-the-firmware-file)).
-2. **Download the tool** for your system from the [latest release](https://github.com/renanleonellocastro/m711-flasher/releases/latest) ([install steps](#-install)).
-3. **Start the mouse:**
+1. **Download the tool** for your system from the [latest release](https://github.com/renanleonellocastro/m711-flasher/releases/latest) ([install steps](#-install)).
+2. **Start the mouse:**
 
    ```sh
-   ./m711flash start FlashCode.bin --confirm
+   ./m711flash start --confirm
    ```
 
-That is usually all it takes. Run `start` again after every unplug or reboot.
+That is usually all it takes. Run `start` again after every unplug or reboot,
+or let the tool do it for you with [automatic start](#-automatic-start).
 
 ## 🔍 Is this for me?
 
@@ -80,9 +81,10 @@ Check it now, with the mouse plugged in:
 
 ## 📦 Get the firmware file
 
-The tool needs `FlashCode.bin` from the official Redragon M711 firmware update
-download (the Windows updater package from Redragon's website). Unzip it and
-keep `FlashCode.bin` somewhere handy. This project does not include or
+`start` and `watch` need no file. `flash`, `verify` and `info` need
+`FlashCode.bin` from the official Redragon M711 firmware update download (the
+Windows updater package from Redragon's website). Unzip it and keep
+`FlashCode.bin` somewhere handy. This project does not include or
 redistribute the firmware.
 
 ## 📥 Install
@@ -142,7 +144,7 @@ Every command that talks to the mouse needs one of two modes:
 
 ```mermaid
 flowchart TD
-    A([🖱️ Mouse stuck as 04d9:8022]) --> B["m711flash start FlashCode.bin --confirm"]
+    A([🖱️ Mouse stuck as 04d9:8022]) --> B["m711flash start --confirm"]
     B --> C{Mouse works?}
     C -- Yes --> D([🎉 Done. Run start again after every unplug])
     C -- No --> E["m711flash flash FlashCode.bin --confirm"]
@@ -161,16 +163,17 @@ flowchart TD
 ### ▶️ Start the mouse (most common)
 
 ```sh
-./m711flash start FlashCode.bin --confirm
+./m711flash start --confirm
 ```
 
 This tells the bootloader to run the firmware already in the mouse. It does
 not erase or write anything, and it takes a second. The mouse should then work
-normally.
+normally. No firmware file is needed; `start FlashCode.bin --confirm` still
+works too.
 
 > [!TIP]
 > The mouse forgets this choice when it loses power, so **run `start` again
-> after every unplug or reboot**.
+> after every unplug or reboot**, or set up [automatic start](#-automatic-start).
 
 ### 🔁 Write the firmware again
 
@@ -211,11 +214,43 @@ flowchart LR
 |---|---|
 | `./m711flash probe` | Reads the bootloader status. Sends nothing to the mouse. |
 | `./m711flash info FlashCode.bin` | Checks the firmware file and prints what is inside. |
-| `./m711flash start FlashCode.bin --confirm` | Starts the firmware already in the mouse. No erase or write. |
+| `./m711flash start --confirm` | Starts the firmware already in the mouse. No erase or write. |
 | `./m711flash flash FlashCode.bin --confirm` | Erases, writes, verifies and starts the firmware. |
 | `./m711flash verify FlashCode.bin --confirm` | Compares the mouse memory with the file. Writes nothing. |
+| `./m711flash watch` | Keeps running and starts the mouse whenever it shows up in the bootloader. |
+| `./m711flash autostart install` | Runs `watch` in the background now and at every login. |
+| `./m711flash autostart uninstall` | Stops and removes that background service. |
 
 Replace `--confirm` with `--dry-run` on `start`, `flash` or `verify` to see every report without touching the mouse.
+`watch --dry-run` detects the bootloader but only prints what it would send.
+
+## 🔄 Automatic start
+
+Tired of running `start` after every unplug or reboot? Install a small
+background service that watches for the bootloader and starts the mouse by
+itself, within a few seconds. It never erases or writes the firmware.
+
+> [!IMPORTANT]
+> The service runs the `m711flash` file from where it is when you install it.
+> Move it somewhere permanent first (for example `/usr/local/bin` or
+> `~/bin`), not your Downloads folder.
+
+| | 🍎 macOS | 🐧 Linux |
+|---|---|---|
+| **Install** | `m711flash autostart install` | `m711flash autostart install` |
+| **Watch the log** | `tail -f ~/Library/Logs/m711flash.log` | `journalctl --user -u m711flash.service -f` |
+| **Uninstall** | `m711flash autostart uninstall` | `m711flash autostart uninstall` |
+| **Service file** | `~/Library/LaunchAgents/io.github.renanleonellocastro.m711flash.plist` | `~/.config/systemd/user/m711flash.service` |
+
+On macOS this is a launchd agent; on Linux, a systemd user service. Both start
+at login and restart the watcher if it ever stops.
+
+> [!NOTE]
+> On Linux the service runs as your user, so it needs the
+> [udev rule](#-install) to open the mouse without `sudo`.
+
+Want to try it first? `m711flash watch` runs the same watcher in the terminal
+(press `Ctrl+C` to stop).
 
 ## 🩺 Troubleshooting
 
@@ -225,7 +260,7 @@ Replace `--confirm` with `--dry-run` on `start`, `flash` or `verify` to see ever
 | `Could not open the HID device` on Linux | Install the udev rule and replug the mouse, or use `sudo`. |
 | macOS says the tool "cannot be opened" | Run the `xattr -d com.apple.quarantine m711flash` line again. |
 | `Firmware checksum mismatch` or `Not a vendor firmware file` | The file is damaged or is not the M711 `FlashCode.bin`. Download it again. |
-| The mouse stops working after a replug | Expected. Run `start` again. |
+| The mouse stops working after a replug | Expected. Run `start` again, or install [automatic start](#-automatic-start). |
 
 > [!TIP]
 > Not sure your file is right? `./m711flash info FlashCode.bin` checks it
@@ -266,7 +301,7 @@ already configured in `.vscode/`:
 |---|---|
 | Go to definition, find references, autocomplete, inline errors | Swift extension, works as soon as the package resolves |
 | Build and test | `Cmd/Ctrl+Shift+B` builds, the Testing panel runs the unit tests |
-| One click dry runs | **Terminal > Run Task**: dry run flash, inspect firmware, probe |
+| One click dry runs | **Terminal > Run Task**: dry run flash, start or watch, inspect firmware, probe |
 | Debugging with breakpoints | **Run and Debug** panel: dry runs, `info` and `probe` under the debugger |
 
 Tasks and debug configurations ask for the firmware path; put `FlashCode.bin`
@@ -286,6 +321,8 @@ file format, with the evidence behind every detail and the hardware results.
 |---|---|
 | `Sources/m711flash/main.swift` | command line parsing and output |
 | `Sources/HoltekISP/Flasher.swift` | the update steps, in the order the Windows tool runs them |
+| `Sources/HoltekISP/ApplicationStarter.swift` | the start sequence (connect, boot selection, run) |
+| `Sources/HoltekISP/FlashLayout.swift` | page size and code start, with the M711 defaults |
 | `Sources/HoltekISP/ISPClient.swift` | bootloader operations (erase, program, verify, boot selection) |
 | `Sources/HoltekISP/ISPCommand.swift` | byte layout of every command |
 | `Sources/HoltekISP/BootloaderStatus.swift` | the status report and protocol errors |
@@ -295,6 +332,9 @@ file format, with the evidence behind every detail and the hardware results.
 | `Sources/HoltekISP/IOKitHIDTransport.swift` | macOS device access |
 | `Sources/HoltekISP/HIDRawTransport.swift` | Linux device access (hidraw) |
 | `Sources/HoltekISP/SimulatedBootloader.swift` | fake device used by `--dry-run` and the tests |
+| `Sources/AutoStart/BootloaderWatcher.swift` | the `watch` loop |
+| `Sources/AutoStart/LaunchAgentService.swift` | macOS automatic start (launchd agent) |
+| `Sources/AutoStart/SystemdUserService.swift` | Linux automatic start (systemd user service) |
 | `linux/99-m711-flasher.rules` | udev rule for Linux |
 
 </details>

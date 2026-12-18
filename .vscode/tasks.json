@@ -35,6 +35,19 @@
       "problemMatcher": ["$swiftc"]
     },
     {
+      "label": "Dry run: start (no firmware file)",
+      "type": "shell",
+      "command": "swift run m711flash start --dry-run",
+      "problemMatcher": ["$swiftc"]
+    },
+    {
+      "label": "Dry run: watch (Ctrl+C to stop)",
+      "type": "shell",
+      "command": "swift run m711flash watch --dry-run",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
       "label": "Probe bootloader (read only)",
       "type": "shell",
       "command": "swift run m711flash probe",
